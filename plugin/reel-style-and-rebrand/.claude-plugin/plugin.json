@@ -1,0 +1,17 @@
+{
+  "name": "reel-style-and-rebrand",
+  "version": "2.0.0",
+  "description": "Copy a reference reel: measure its editing timing frame by frame, break down why it works, and restyle a finished video with its look plus a new brand kit and end card.",
+  "author": {
+    "name": "Nel"
+  },
+  "keywords": [
+    "video",
+    "reels",
+    "reference",
+    "style",
+    "branding",
+    "grade"
+  ],
+  "license": "Proprietary"
+}

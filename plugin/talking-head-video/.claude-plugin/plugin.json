@@ -1,0 +1,16 @@
+{
+  "name": "talking-head-video",
+  "version": "2.0.0",
+  "description": "Talking-head video editing for Reels, Shorts and TikTok: luxury-style reels with keywords behind the speaker, and fast portfolio reels with captions and a motion graphic for every sentence.",
+  "author": {
+    "name": "Nel"
+  },
+  "keywords": [
+    "video",
+    "talking-head",
+    "reels",
+    "captions",
+    "hyperframes"
+  ],
+  "license": "Proprietary"
+}

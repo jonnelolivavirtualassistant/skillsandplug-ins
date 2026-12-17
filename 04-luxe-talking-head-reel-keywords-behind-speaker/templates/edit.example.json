@@ -1,0 +1,8 @@
+{ "footage": "footage", "maxGap": 0.45, "keepHead": 0.18, "keepTail": 0.14,
+  "clips": [
+    { "name": "portfolio 1", "in": 2.36, "out": 9.45, "cut": [] },
+    { "name": "portfolio 2", "in": 0.12, "out": 9.85, "cut": [] },
+    { "name": "portfolio 3", "in": 0.27, "out": 15.95, "cut": [[3.81, 5.72], [12.10, 13.12]] },
+    { "name": "portfolio 5", "in": 0.88, "out": 14.95, "cut": [] },
+    { "name": "last port", "in": 1.25, "out": 20.10, "cut": [] },
+    { "name": "portfolio 6", "in": 0.66, "out": 7.85, "cut": [] } ] }

@@ -1,0 +1,498 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<title>n8n workflow showcase</title>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/workflow-data.js"></script>
+<style>
+  @font-face { font-family:"Atkinson"; src:url("assets/fonts/atkinson-700.woff2") format("woff2"); font-weight:700; font-display:block; }
+  @font-face { font-family:"Atkinson"; src:url("assets/fonts/atkinson-400.woff2") format("woff2"); font-weight:400; font-display:block; }
+  :root { --pink:#FF91AC; --ink:#111112; --line:#4A4A4A; --g40:#BFBFBF; --white:#FAFAFA; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1920px; height:1080px; overflow:hidden; background:var(--ink); color:var(--white); font-family:"Atkinson",Verdana,sans-serif; font-weight:700; }
+  #root { position:relative; width:1920px; height:1080px; overflow:hidden; background:var(--ink); }
+  .h { visibility:hidden; opacity:0; }
+  .abs { position:absolute; }
+  #bg { position:absolute; left:0; top:0; width:1920px; height:1080px; }
+  #stage { position:absolute; left:0; top:0; width:1920px; height:1080px; perspective:1800px; perspective-origin:50% 48%; }
+  #rig { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-style:preserve-3d; transform-origin:960px 520px; }
+  .world { position:absolute; left:0; top:0; width:10px; height:10px; transform-origin:0 0; }
+  .world svg.wires { position:absolute; left:0; top:0; overflow:visible; }
+  .edge { fill:none; stroke:#6A6A6A; stroke-width:4; stroke-dasharray:1; stroke-dashoffset:1; }
+  .lit { fill:none; stroke:var(--pink); stroke-width:5; stroke-dasharray:1; stroke-dashoffset:1; filter:drop-shadow(0 0 7px rgba(255,145,172,.75)); }
+  .comet { fill:none; stroke:#FFF; stroke-width:9; stroke-linecap:round; stroke-dasharray:.09 1.3; stroke-dashoffset:.09; filter:drop-shadow(0 0 12px #FF91AC); opacity:0; }
+
+  /* nodes, built to read like the n8n canvas */
+  .nd { position:absolute; width:132px; height:132px; }
+  .tile { position:absolute; left:0; top:0; width:132px; height:132px; border-radius:22px; background:#2C2C2D; border:2px solid #4C4C4C; display:flex; align-items:center; justify-content:center; }
+  .trig .tile { border-radius:62px 22px 22px 62px; }
+  .tile img { width:76px; height:76px; object-fit:contain; }
+  .halo { position:absolute; left:-46px; top:-46px; width:224px; height:224px; border-radius:50%; background:radial-gradient(circle, rgba(255,145,172,.5), rgba(255,145,172,0) 68%); opacity:0; }
+  .ring { position:absolute; left:-3px; top:-3px; width:138px; height:138px; border-radius:25px; border:4px solid var(--pink); opacity:0; }
+  .trig .ring { border-radius:65px 25px 25px 65px; }
+  .pt { position:absolute; width:16px; height:16px; border-radius:50%; background:#1B1B1C; border:2px solid #777; }
+  .tick { position:absolute; right:-12px; top:-12px; width:40px; height:40px; border-radius:50%; background:var(--pink); color:#191919; font-size:26px; display:flex; align-items:center; justify-content:center; }
+  .bolt { position:absolute; left:-38px; top:52px; width:22px; height:28px; }
+  .nm { position:absolute; left:-37px; top:144px; width:206px; text-align:center; font-size:25px; line-height:1.1; color:var(--white); }
+  .ol { position:absolute; font-size:22px; font-weight:400; color:#B5B5B5; }
+
+  /* screen-space type */
+  #scrim { position:absolute; left:0; bottom:0; width:1920px; height:300px; background:linear-gradient(180deg, rgba(17,17,18,0), rgba(17,17,18,.96) 55%); }
+  .side { position:absolute; top:0; width:170px; height:1080px; }
+  #topscrim { position:absolute; left:0; top:0; width:1920px; height:136px; background:linear-gradient(180deg, rgba(17,17,18,.96) 55%, rgba(17,17,18,0)); }
+  .cap { position:absolute; left:110px; bottom:74px; max-width:1600px; }
+  .cap b { display:block; font-size:54px; line-height:1.12; }
+  .cap span { display:block; margin-top:8px; font-size:37px; font-weight:400; color:var(--g40); }
+  .cap i { position:absolute; left:-30px; top:6px; bottom:6px; width:6px; border-radius:3px; background:var(--pink); }
+  .hud { position:absolute; left:110px; top:44px; height:44px; display:flex; align-items:center; gap:44px; font-size:34px; color:var(--g40); }
+  .hud img { height:44px; display:block; }
+  .title { position:absolute; left:0; top:0; width:1920px; height:1080px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; }
+  .title small { font-size:40px; color:var(--pink); }
+  .title h2 { line-height:1.04; letter-spacing:-1px; }
+  .hooksub { font-size:60px; }
+  .title .apps { display:flex; gap:40px; align-items:center; margin-top:18px; font-size:36px; font-weight:400; color:var(--g40); }
+  .title .apps div { display:flex; gap:14px; align-items:center; }
+  .title .apps img { height:48px; width:48px; object-fit:contain; }
+
+  /* cards */
+  .card { position:absolute; background:#1E1E1F; border:2px solid rgba(255,255,255,.16); border-radius:24px; box-shadow:0 30px 80px rgba(0,0,0,.6); padding:28px 34px; }
+  .card h4 { font-size:38px; margin-bottom:16px; display:flex; align-items:center; gap:16px; }
+  .card h4 img { width:46px; height:46px; object-fit:contain; }
+  .lbl { font-size:29px; color:var(--g40); font-weight:400; }
+  .field { margin-bottom:12px; }
+  .field .box { margin-top:5px; height:58px; border-radius:12px; background:#141415; border:2px solid #4A4A4A; display:flex; align-items:center; padding:0 18px 3px; font-size:33px; font-weight:400; }
+  .ty { clip-path:inset(0 100% 0 0); white-space:nowrap; }
+  .btn { display:inline-block; font-size:34px; color:#191919; background:var(--pink); border-radius:14px; padding:10px 34px 13px; }
+  .kv { display:flex; justify-content:space-between; align-items:center; gap:30px; font-size:33px; padding:9px 0; font-weight:400; color:var(--g40); }
+  .kv code { font-family:"Atkinson"; font-weight:700; color:var(--white); white-space:nowrap; }
+  .chk { display:flex; align-items:center; gap:20px; font-size:40px; padding:11px 0; }
+  .chk u { width:50px; height:50px; flex:none; border-radius:50%; border:3px solid #676767; text-decoration:none; display:flex; align-items:center; justify-content:center; font-size:32px; color:transparent; }
+  table.sh { border-collapse:separate; border-spacing:0; width:100%; font-size:30px; font-weight:400; }
+  table.sh th { text-align:left; color:var(--g40); font-weight:400; padding:9px 16px; background:#2C2C2D; border:1px solid #454545; white-space:nowrap; }
+  table.sh td { padding:0 16px; height:60px; border:1px solid #3C3C3C; white-space:nowrap; }
+  .pill { display:inline-block; font-size:28px; font-weight:700; padding:3px 18px 6px; border-radius:20px; background:#3A3A3B; color:#FAFAFA; }
+  .pill.on { background:var(--pink); color:#191919; }
+  .mail .from { font-size:29px; font-weight:400; color:var(--g40); }
+  .mail .sub { font-size:39px; line-height:1.2; margin:6px 0 14px; }
+
+  .cal { display:grid; grid-template-columns:92px repeat(6, 1fr); gap:8px; align-items:center; }
+  .cal .dh { text-align:center; font-size:29px; color:var(--g40); font-weight:400; padding-bottom:4px; }
+  .cal .tm { font-size:27px; color:var(--g40); font-weight:400; }
+  .cal .sl { height:38px; border-radius:8px; background:#2C2C2D; }
+  .cal .sl.off { background:transparent; }
+  .cal .sl.busy { background:#545455; }
+  .cal .sl .f { display:block; width:100%; height:100%; border-radius:8px; background:var(--pink); opacity:0; }
+
+  .clockw { position:relative; width:430px; height:430px; margin:0 auto; }
+  .clockw .hr { position:absolute; font-size:46px; color:#7A7A7A; width:110px; text-align:center; }
+
+  .rule { display:grid; grid-template-columns:400px 1fr; gap:26px; align-items:center; padding:16px 0; border-top:1px solid #3C3C3C; }
+  .rule:first-of-type { border-top:0; }
+  .rule .c { font-size:36px; }
+  .rule .c small { display:block; font-size:29px; font-weight:400; color:var(--g40); margin-top:2px; }
+  .rule .s { font-size:34px; font-weight:400; line-height:1.18; }
+  .rule .s b { display:block; font-size:29px; color:var(--pink); }
+
+  #end { position:absolute; left:0; top:0; width:1920px; height:1080px; }
+  #sweep { position:absolute; left:-700px; top:-100px; width:420px; height:1300px; background:linear-gradient(90deg, rgba(255,145,172,0), rgba(255,145,172,.6) 50%, rgba(255,145,172,0)); transform:skewX(-14deg); }
+  #fade { position:absolute; left:0; top:0; width:1920px; height:1080px; background:var(--ink); opacity:0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="19.2" data-width="1920" data-height="1080">
+  <audio id="mix" src="assets/mix.wav" data-start="0" data-duration="19.2" data-track-index="1" data-volume="1"></audio>
+  <div id="gfx" class="clip" data-start="0" data-duration="19.2" data-track-index="2" style="position:absolute; left:0; top:0; width:1920px; height:1080px;">
+    <canvas id="bg" width="1920" height="1080"></canvas>
+    <div id="stage"><div id="rig"></div></div>
+    <div id="scrim"></div>
+    <div id="topscrim"></div>
+    <div class="side" style="left:0; background:linear-gradient(90deg, rgba(17,17,18,1), rgba(17,17,18,0));"></div>
+    <div class="side" style="right:0; background:linear-gradient(270deg, rgba(17,17,18,1), rgba(17,17,18,0));"></div>
+    <div id="ui"></div>
+    <div id="caps"></div>
+    <div id="huds"></div>
+    <div id="titles"></div>
+    <div id="end" class="h">
+      <div id="e2" class="abs h" style="left:0; width:1920px; top:206px; text-align:center;">
+        <img src="assets/logos/n8n-logo-white-accent.svg" style="height:104px;" alt="n8n" />
+        <div id="ew" style="font-size:84px; margin-top:104px;"></div>
+        <div id="en" style="font-size:40px; font-weight:400; color:var(--g40); margin-top:8px;"></div>
+        <div style="width:120px; height:5px; border-radius:3px; background:var(--pink); margin:34px auto;"></div>
+        <div style="font-size:52px;">Jonnel Oliva <span style="color:var(--pink); font-weight:400;">· Your Behind-the-Scenes VA</span></div>
+        <div style="font-size:36px; font-weight:400; color:var(--g40); margin-top:16px;">jonneloliva-behindthescenes.vercel.app</div>
+      </div>
+    </div>
+    <div id="sweep"></div>
+    <div id="fade"></div>
+  </div>
+</div>
+<pre id="cues" style="display:none"></pre>
+
+<script>
+const SHOW = '__SHOW__', DUR = 19.2, END = 16.8;
+const tl = gsap.timeline({ paused: true });
+const cues = [];
+const cue = (t, name, lvl = 1) => cues.push([+t.toFixed(3), name, lvl]);
+const P = (s, v, t) => tl.set(s, v, t);
+const F = (s, a, b, t) => tl.fromTo(s, a, { ...b, immediateRender: false }, t);
+const fadeIn = (s, t, y = 26, d = .34) => F(s, { autoAlpha: 0, y }, { autoAlpha: 1, y: 0, duration: d, ease: 'power3.out' }, t);
+const fadeOut = (s, t, d = .22) => tl.to(s, { autoAlpha: 0, duration: d, ease: 'power2.in' }, t);
+const $ = (id) => document.getElementById(id);
+const mk = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; };
+
+// Sample data. Every person, business and email here is made up; example.com is reserved for this use.
+const MAYA = { name: 'Maya Reyes', first: 'Maya', email: 'maya.reyes@example.com', biz: 'Brightleaf Studio', need: 'Inbox and scheduling', msg: 'I need help with my inbox.' };
+
+// n8n's own node icons, in the colors shown on the canvas
+const ICON = { webhook: 'n8n-webhook', reply: 'n8n-respond-to-webhook', set: 'n8n-edit-fields', if: 'n8n-if', clock: 'n8n-schedule-trigger', code: 'code', sheets: 'sheets', gmail: 'gmail', gcal: 'gcal' };
+const METHOD = { form: 'POST', ask: 'GET', books: 'POST' };
+
+// ---------- build the workflow from its real node positions and connections
+function build(key) {
+  const wf = WF[key], el = mk(`<div class="world h" id="world"></div>`);
+  $('rig').appendChild(el);
+  const pos = {}, nd = {}, ed = {}, isIf = {}, used = {};
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'wires'); svg.setAttribute('width', '10'); svg.setAttribute('height', '10');
+  el.appendChild(svg);
+  wf.nodes.forEach(([id, name, x, y, ic, kind]) => {
+    pos[id] = [x, y]; isIf[id] = ic === 'if';
+    const trig = kind === 'trigger', right = isIf[id] ? [36, 80] : [58];
+    const n = mk(`<div class="nd h ${trig ? 'trig' : ''}" style="left:${x}px; top:${y}px;"><div class="halo"></div><div class="tile"><img src="assets/logos/${ICON[ic]}.svg" alt="" /></div><div class="ring"></div>
+      ${trig ? '<svg class="bolt" viewBox="0 0 22 28"><path d="M13 0L2 16h7l-2 12 13-17h-8z" fill="#FAFAFA"/></svg>' : '<div class="pt" style="left:-8px; top:58px;"></div>'}
+      ${right.map((t) => `<div class="pt" style="left:124px; top:${t}px;"></div>`).join('')}
+      ${isIf[id] ? '<div class="ol" style="left:148px; top:30px;">true</div><div class="ol" style="left:148px; top:74px;">false</div>' : ''}
+      ${METHOD[id] ? `<div class="ol" style="left:150px; top:30px;">${METHOD[id]}</div>` : ''}
+      <div class="tick h">✓</div><div class="nm"${x >= 1680 ? ' style="left:-59px; width:250px;"' : ''}>${name}</div></div>`);
+    el.appendChild(n); nd[id] = n;
+  });
+  wf.edges.forEach(([a, b]) => {
+    const [x1, y1] = pos[a], [x2, y2] = pos[b];
+    used[a] = (used[a] || 0) + 1;
+    const off = isIf[a] ? (used[a] === 1 ? 44 : 88) : 66;
+    const sx = x1 + 140, sy = y1 + off, ex = x2 - 8, ey = y2 + 66, c = Math.max(40, (ex - sx) * .55);
+    const d = `M${sx} ${sy} C${sx + c} ${sy}, ${ex - c} ${ey}, ${ex} ${ey}`;
+    const mkp = (cls) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls); p.setAttribute('pathLength', '1'); svg.appendChild(p); return p; };
+    ed[a + '>' + b] = { base: mkp('edge'), lit: mkp('lit'), comet: mkp('comet') };
+  });
+  return { el, pos, nd, ed };
+}
+const w = build(SHOW);
+
+const center = (id) => [w.pos[id][0] + 66, w.pos[id][1] + 66];
+const camAt = (t, id, z = 1.35, dx = 0, dy = 0, d = 1, ease = 'power3.inOut') => { const [cx, cy] = center(id); tl.to(w.el, { x: 960 + dx - cx * z, y: 500 + dy - cy * z, scale: z, duration: d, ease }, t); };
+const camSet = (t, id, z, dx = 0, dy = 0) => { const [cx, cy] = center(id); P(w.el, { x: 960 + dx - cx * z, y: 500 + dy - cy * z, scale: z }, t); };
+const camXY = (t, cx, cy, z, d = 1.1) => tl.to(w.el, { x: 960 - cx * z, y: 500 - cy * z, scale: z, duration: d, ease: 'power3.inOut' }, t);
+const rig = (t, rx, ry, d = 1.6) => tl.to('#rig', { rotationX: rx, rotationY: ry, duration: d, ease: 'sine.inOut' }, t);
+
+const reveal = (id, t) => F(w.nd[id], { autoAlpha: 0, scale: .72 }, { autoAlpha: 1, scale: 1, duration: .22, ease: 'back.out(1.8)' }, t);
+const on = (id, t, sound = 'click') => {
+  const n = w.nd[id];
+  tl.to(n.querySelector('.tile'), { borderColor: '#FF91AC', duration: .12 }, t);
+  F(n.querySelector('.halo'), { opacity: 0, scale: .6 }, { opacity: 1, scale: 1.1, duration: .16, ease: 'power2.out' }, t);
+  tl.to(n.querySelector('.halo'), { opacity: .22, scale: .9, duration: .5, ease: 'sine.out' }, t + .18);
+  F(n.querySelector('.ring'), { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.5, duration: .55, ease: 'power2.out' }, t);
+  F(n.querySelector('.tick'), { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .18, ease: 'back.out(3)' }, t + .34);
+  if (sound) cue(t, sound);
+};
+const run = (e, t, d) => { P(e.comet, { opacity: 1 }, t); F(e.comet, { strokeDashoffset: .09 }, { strokeDashoffset: -1.05, duration: d, ease: 'power1.inOut' }, t); P(e.comet, { opacity: 0 }, t + d); };
+const flow = (a, b, t, d = .4, sound = 'data') => {
+  const e = w.ed[a + '>' + b];
+  run(e, t, d);
+  tl.to([e.base, e.lit], { strokeDashoffset: 0, duration: d, ease: 'power1.inOut' }, t);
+  reveal(b, t + d - .14);
+  if (sound) cue(t, sound);
+};
+// A rejected item takes the false branch: the path stays grey.
+const ghost = (a, b, t, d = .5) => {
+  const e = w.ed[a + '>' + b];
+  P(e.comet, { opacity: 1, stroke: '#BDBDBD' }, t);
+  F(e.comet, { strokeDashoffset: .09 }, { strokeDashoffset: -1.05, duration: d, ease: 'power1.inOut' }, t);
+  P(e.comet, { opacity: 0 }, t + d);
+  tl.to(e.base, { strokeDashoffset: 0, duration: d, ease: 'power1.inOut' }, t);
+  reveal(b, t + d - .14);
+  cue(t + d - .05, 'reject');
+};
+
+let capN = 0;
+const step = (head, sub, t, end) => {
+  const id = 'cap' + capN++;
+  $('caps').appendChild(mk(`<div class="cap h" id="${id}"><i></i><b>${head}</b>${sub ? `<span>${sub}</span>` : ''}</div>`));
+  F('#' + id, { autoAlpha: 0, x: -30 }, { autoAlpha: 1, x: 0, duration: .28, ease: 'power3.out' }, t);
+  fadeOut('#' + id, end - .2, .2);
+  cue(t, 'tick', .55);
+};
+const card = (id, html, style, cls = '') => { $('ui').appendChild(mk(`<div class="card h ${cls}" id="${id}" style="${style}">${html}</div>`)); return '#' + id; };
+const cardIn = (s, t, from = 60) => { F(s, { autoAlpha: 0, x: from, y: 20, scale: .96 }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: .4, ease: 'power3.out' }, t); cue(t, 'panel', .8); };
+const cardOut = (s, t) => tl.to(s, { autoAlpha: 0, y: -24, scale: .98, duration: .22, ease: 'power2.in' }, t);
+const typeIn = (s, t, d) => F(s, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: d, ease: 'none' }, t);
+
+const title = (name, hook, sub, apps) => {
+  $('titles').appendChild(mk(`<div class="title" id="ti"><small>n8n workflow · ${name}</small><h2 style="font-size:${hook.length > 20 ? 104 : 150}px;">${hook}</h2><div class="hooksub">${sub}</div><div class="apps">${apps.map(([f, l]) => `<div><img src="assets/logos/${f}.svg" alt="" />${l}</div>`).join('')}</div></div>`));
+  F('#ti h2', { scale: 1.06 }, { scale: 1, duration: 1.4, ease: 'power2.out' }, 0);
+  tl.to('#ti', { autoAlpha: 0, scale: .97, duration: .2, ease: 'power2.in' }, 1.4);
+  cue(0, 'impact'); cue(.08, 'sweepdown', .6);
+  $('huds').appendChild(mk(`<div class="hud h" id="hud1"><img src="assets/logos/n8n-logo-white-accent.svg" alt="n8n" /><span>${name}</span></div>`));
+  fadeIn('#hud1', 1.7, 0, .3);
+  P(w.el, { autoAlpha: 1 }, 1.5);
+};
+const leave = (t) => {
+  tl.to('#rig', { scale: 2, duration: .42, ease: 'power3.in' }, t);
+  F('#sweep', { x: 0 }, { x: 3200, duration: .46, ease: 'power2.inOut' }, t);
+  F('#fade', { opacity: 0 }, { opacity: 1, duration: .24, ease: 'power1.in' }, t + .2);
+  P(w.el, { autoAlpha: 0 }, END);
+  P('#hud1', { autoAlpha: 0 }, t + .2);
+  tl.to('#fade', { opacity: 0, duration: .3, ease: 'power1.out' }, END);
+  cue(t, 'whoosh');
+};
+
+// ================= LEAD CAPTURE
+if (SHOW === 'lead') {
+  title('Lead Capture', 'New lead? Handled.', 'Saved to Sheets. Booking link sent.', [['sheets', 'Google Sheets'], ['gmail', 'Gmail']]);
+  camSet(0, 'form', 1.45, 430, -40);
+  P('#rig', { rotationX: 6, rotationY: -8 }, 0);
+  rig(1.5, 2, -2, 3.2); rig(4.8, 3, 3, 4.2); rig(9.1, 2, -3, 5);
+
+  const vals = [['Name', MAYA.name], ['Email', MAYA.email], ['Business name', MAYA.biz], ['Services needed', MAYA.need], ['Message', MAYA.msg]];
+  const f = card('c-form', `<h4>Website form</h4>${vals.map(([l, v]) => `<div class="field"><div class="lbl">${l}</div><div class="box"><span class="ty fb">${v}</span></div></div>`).join('')}<div class="btn" id="c-send">Send</div>`, 'left:140px; top:112px; width:640px;');
+  cardIn(f, 1.65, -60);
+  reveal('form', 1.6);
+  gsap.utils.toArray('.fb').forEach((b, i) => { typeIn(b, 2 + i * .25, .23); cue(2 + i * .25, 'keys', .6); });
+  F('#c-send', { scale: 1 }, { scale: .92, duration: .08, yoyo: true, repeat: 1 }, 3.32); cue(3.32, 'click');
+  step('A lead fills in the website form', 'Webhook trigger · POST', 1.9, 4.1);
+  cardOut(f, 3.7);
+  on('form', 3.55, 'clunk');
+
+  flow('form', 'settings', 3.95, .34); on('settings', 4.25);
+  camAt(4.1, 'clean', 1.4, -470, -30, .85);
+  flow('settings', 'clean', 4.45, .34); on('clean', 4.75);
+  const j = card('c-json', `<h4>Clean Up Lead Data</h4>${[['lead_id', 'L261105091512483'], ['created_at', '2026-11-05 09:15'], ['first_name', MAYA.first], ['email', MAYA.email], ['business_name', MAYA.biz]].map(([k, v]) => `<div class="kv"><span>${k}</span><code>${v}</code></div>`).join('')}`, 'left:950px; top:220px; width:840px;');
+  cardIn(j, 4.85);
+  step('Tidies every field, assigns a lead ID', 'Settings · Clean Up Lead Data', 4.3, 6.75);
+  cardOut(j, 6.6);
+
+  flow('clean', 'valid', 6.7, .36); on('valid', 7.05, 'clunk');
+  camAt(6.75, 'valid', 1.4, -470, -30, .8);
+  const v = card('c-val', `<h4>Is Lead Valid?</h4><div class="chk"><u>✓</u>Valid email address</div><div class="chk"><u>✓</u>Name filled in</div><div class="chk"><u>✓</u>Spam trap left empty</div>`, 'left:1010px; top:230px; width:700px;');
+  cardIn(v, 7.1);
+  gsap.utils.toArray('#c-val u').forEach((u, i) => { tl.to(u, { backgroundColor: '#FF91AC', borderColor: '#FF91AC', color: '#191919', duration: .1 }, 7.45 + i * .26); cue(7.45 + i * .26, 'tick'); });
+  step('Blocks empty forms and spam bots', 'Failed checks get “Reply: Invalid Form”', 7.1, 9.15);
+  ghost('valid', 'bad', 8.3, .5);
+  cardOut(v, 9);
+
+  flow('valid', 'save', 9.1, .36); on('save', 9.45, 'clunk');
+  camAt(9.1, 'save', 1.3, -640, 120, .85);
+  const s = card('c-sheet', `<h4><img src="assets/logos/sheets.svg" alt="" />VA Funnel – Leads</h4>
+    <table class="sh"><tr><th>name</th><th>email</th><th>business_name</th><th>status</th></tr>
+    <tr><td>Daniel Cruz</td><td>daniel.cruz@example.com</td><td>Cruz Bakery</td><td><span class="pill">Booked</span></td></tr>
+    <tr id="c-row"><td>${MAYA.name}</td><td>${MAYA.email}</td><td>${MAYA.biz}</td><td><span class="pill on">New</span></td></tr></table>`, 'left:540px; top:130px; width:1260px;');
+  cardIn(s, 9.5);
+  F('#c-row', { autoAlpha: 0, y: 36 }, { autoAlpha: 1, y: 0, duration: .3, ease: 'back.out(1.6)' }, 10); cue(10, 'stamp');
+  step('Saves the lead to Google Sheets', 'Status: New', 9.5, 11.4);
+  cardOut(s, 11.25);
+
+  ['welcome', 'notify', 'ok'].forEach((b, i) => { flow('save', b, 11.3, .42, i ? null : 'fan'); on(b, 11.72 + i * .08, i ? 'tick' : 'clunk'); });
+  camAt(11.2, 'notify', 1.02, -520, -40, 1);
+  const m1 = card('c-m1', `<div class="from">To: ${MAYA.email}</div><div class="sub">Thanks ${MAYA.first}! Let us book your free discovery call</div><div class="btn" style="font-size:31px;">Pick a time for your call</div>`, 'left:1010px; top:112px; width:790px;', 'mail');
+  const m2 = card('c-m2', `<div class="from">From: VA Funnel Bot</div><div class="sub" style="margin-bottom:0">New lead: ${MAYA.name} (${MAYA.biz})</div>`, 'left:1010px; top:440px; width:790px;', 'mail');
+  cardIn(m1, 11.85); cardIn(m2, 12.15);
+  step('Emails the lead a booking link. Tells the owner.', 'Gmail · and the form gets its “Reply: Success”', 11.85, 14.35);
+  cardOut(m1, 14.2); cardOut(m2, 14.25);
+
+  camXY(14.2, 640, 330, 1, 1.1); rig(14.2, 5, 5, 2.1);
+  step('9 nodes. One new lead handled.', 'Google Sheets · Gmail', 14.6, 16.45);
+  cue(14.9, 'chime', .8);
+  leave(16.35);
+}
+
+// ================= DISCOVERY CALL BOOKING
+if (SHOW === 'book') {
+  title('Discovery Call Booking', 'From free slot to booked call.', 'No back-and-forth.', [['gcal', 'Google Calendar'], ['meet', 'Google Meet'], ['sheets', 'Google Sheets'], ['gmail', 'Gmail']]);
+  camSet(0, 'ask', 1.3, -640, -150);
+  P('#rig', { rotationX: 6, rotationY: 8 }, 0); rig(1.5, 2, 2, 3.2); rig(4.8, 3, -3, 4.9); rig(9.8, 2, 3, 5.1);
+
+  reveal('ask', 1.6); on('ask', 1.85, 'clunk');
+  step('The booking page asks for open times', 'Trigger 1 · Webhook · GET', 1.85, 3.1);
+  flow('ask', 'getcal', 2.2, .36); on('getcal', 2.55);
+  camAt(2.3, 'slots', 1.12, -700, -160, .9);
+  flow('getcal', 'slots', 2.8, .36); on('slots', 3.15);
+
+  const days = ['Mon 9', 'Tue 10', 'Wed 11', 'Thu 12', 'Fri 13', 'Sat 14'], hours = ['9am', '10am', '11am', '12pm', '1pm', '2pm', '3pm', '4pm'];
+  const busy = new Set(['0-2', '1-5', '1-6', '2-1', '3-4', '4-2', '4-3']);
+  let grid = '<div></div>' + days.map((d) => `<div class="dh">${d}</div>`).join('');
+  hours.forEach((h, row) => {
+    grid += `<div class="tm">${h}</div>`;
+    days.forEach((_, c) => {
+      const off = c === 5 && (row < 1 || row > 4), b = busy.has(c + '-' + row);
+      grid += `<div class="sl ${off ? 'off' : b ? 'busy' : ''}" ${c === 1 && row === 1 ? 'id="c-pick"' : ''}>${!off && !b ? '<span class="f"></span>' : ''}</div>`;
+    });
+  });
+  const cal = card('c-cal', `<h4><img src="assets/logos/gcal.svg" alt="" />Free slots, next 14 days</h4><div class="cal">${grid}</div>`, 'left:800px; top:120px; width:990px;');
+  cardIn(cal, 3.2);
+  tl.to('#c-cal .f', { opacity: .8, duration: .12, stagger: { each: .022, from: 'start' } }, 3.7);
+  for (let i = 0; i < 10; i++) cue(3.7 + i * .09, 'blip', .5);
+  step('Reads Google Calendar, works out free slots', 'Mon–Fri 9am–5pm · Sat 10am–2pm · 12 hours’ notice', 3.2, 5.7);
+  flow('slots', 'sendslots', 4.9, .34); on('sendslots', 5.22);
+  P('#c-pick', { outline: '5px solid #FAFAFA' }, 5.5);
+  tl.to('#c-pick .f', { opacity: 1, duration: .1 }, 5.5); cue(5.5, 'click');
+  cardOut(cal, 6);
+
+  // The first trigger's lane steps back while the second one runs.
+  const laneA = ['ask', 'getcal', 'slots', 'sendslots'], paths = ['ask>getcal', 'getcal>slots', 'slots>sendslots'].flatMap((k) => [w.ed[k].base, w.ed[k].lit]);
+  tl.to([...laneA.map((k) => w.nd[k]), ...paths], { opacity: 0, duration: .3 }, 5.95);
+  camAt(5.9, 'books', 1.3, -600, -50, .95);
+  reveal('books', 6.2); on('books', 6.55, 'clunk');
+  step(`${MAYA.first} picks Tuesday at 10:00 AM`, 'Trigger 2 · Webhook · POST', 6.05, 7.15);
+  flow('books', 'cleanb', 6.85, .3); on('cleanb', 7.12);
+  camAt(7, 'checkt', 1.2, -300, -50, 1.3, 'power2.inOut');
+  flow('cleanb', 'checkcal', 7.32, .3); on('checkcal', 7.6);
+  flow('checkcal', 'checkt', 7.82, .3); on('checkt', 8.1);
+  flow('checkt', 'free', 8.32, .3); on('free', 8.62, 'clunk');
+  step('Checks the slot is still free', 'Hours, notice and calendar, checked again', 7.3, 9.5);
+  ghost('free', 'another', 8.85, .46);
+
+  flow('free', 'add', 9.4, .36); on('add', 9.75, 'clunk');
+  camAt(9.3, 'add', 1.3, -640, -90, .85);
+  const ev = card('c-ev', `<h4><img src="assets/logos/gcal.svg" alt="" />Discovery Call: ${MAYA.name} (30 min)</h4>
+    <div class="kv"><span>When</span><code>Tuesday, November 10 at 10:00 AM</code></div>
+    <div class="kv"><span>Guest</span><code>${MAYA.email}</code></div>
+    <div class="kv"><span style="display:flex; align-items:center; gap:14px;"><img src="assets/logos/meet.svg" style="height:44px; width:44px;" alt="" />Google Meet</span><code>Link created</code></div>`, 'left:760px; top:200px; width:1030px;');
+  cardIn(ev, 9.85);
+  step('Adds the call, creates a Google Meet link', 'Google Calendar · Google Meet', 9.85, 12.05);
+  cardOut(ev, 11.9);
+
+  flow('add', 'details', 11.8, .32); on('details', 12.1);
+  camAt(11.85, 'confirm', .84, -590, -72, 1);
+  ['mark', 'confirm', 'notifyb', 'booked'].forEach((b, i) => { flow('details', b, 12.35, .42, i ? null : 'fan'); on(b, 12.78 + i * .08, i ? 'tick' : 'clunk'); });
+  const sb = card('c-sb', `<h4><img src="assets/logos/sheets.svg" alt="" />VA Funnel – Leads</h4><div class="kv"><code>${MAYA.name}</code><span style="position:relative; width:150px; height:44px; display:block;"><span class="pill abs" id="c-new" style="right:0; top:0;">New</span><span class="pill on abs h" id="c-bk" style="right:0; top:0;">Booked</span></span></div>`, 'left:900px; top:112px; width:890px;');
+  const cm = card('c-cm', `<div class="from">To: ${MAYA.email}</div><div class="sub" style="margin-bottom:0">You are booked! Discovery call on Tuesday, November 10 at 10:00 AM (Philippine time)</div>`, 'left:900px; top:344px; width:890px;', 'mail');
+  cardIn(sb, 12.9); cardIn(cm, 13.2);
+  tl.to('#c-new', { autoAlpha: 0, y: -22, duration: .18 }, 13.7);
+  F('#c-bk', { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: .22, ease: 'back.out(2)' }, 13.7); cue(13.7, 'stamp');
+  step('Updates the sheet, emails both sides', 'Google Sheets · Gmail · and the page gets “Reply: Booked”', 12.9, 15.15);
+  cardOut(sb, 14.95); cardOut(cm, 15);
+
+  tl.to(w.el.querySelectorAll('.nm, .ol'), { opacity: 0, duration: .3 }, 15);
+  tl.to([...laneA.map((k) => w.nd[k]), ...paths], { opacity: 1, duration: .4 }, 15.1);
+  camXY(15, 906, 372, .72, 1); rig(15, 5, -5, 1.6);
+  step('16 nodes. 2 triggers. One booked call.', 'Google Calendar · Google Meet · Google Sheets · Gmail', 15.2, 16.45);
+  cue(15.5, 'chime', .8);
+  leave(16.35);
+}
+
+// ================= FOLLOW-UPS AND OFFER
+if (SHOW === 'follow') {
+  title('Follow-ups and Offer', 'Four times a day.', 'Every lead checked. The right email sent.', [['sheets', 'Google Sheets'], ['gmail', 'Gmail']]);
+  camSet(0, 'run', 1.45, -470, 0);
+  P('#rig', { rotationX: 6, rotationY: 8 }, 0); rig(1.5, 2, 2, 3.2); rig(4.8, 3, -3, 4.6); rig(9.5, 2, 3, 4.6);
+
+  reveal('run', 1.6);
+  const ck = card('c-clk', `<div class="clockw">
+    <svg class="abs" style="left:0; top:0;" width="430" height="430" fill="none"><circle cx="215" cy="215" r="150" stroke="#4A4A4A" stroke-width="6"/><circle cx="215" cy="215" r="11" fill="#FF91AC"/><line id="c-hand" x1="215" y1="215" x2="215" y2="118" stroke="#FF91AC" stroke-width="9" stroke-linecap="round"/></svg>
+    <div class="hr" style="left:160px; top:-2px;">12pm</div><div class="hr" style="left:330px; top:186px;">3pm</div><div class="hr" style="left:160px; top:372px;">6pm</div><div class="hr" style="left:-10px; top:186px;">9am</div></div>`, 'left:1080px; top:130px; width:600px;');
+  cardIn(ck, 1.8);
+  const hr = gsap.utils.toArray('#c-clk .hr'), order = [3, 0, 1, 2], ang = [-90, 0, 90, 180];
+  P('#c-hand', { svgOrigin: '215 215', rotation: -90 }, 1.8);
+  order.forEach((idx, i) => {
+    const t = 2.1 + i * .42;
+    if (i) tl.to('#c-hand', { svgOrigin: '215 215', rotation: ang[i], duration: .24, ease: 'back.out(2.4)' }, t - .1);
+    tl.to(hr[idx], { color: '#FF91AC', duration: .08 }, t); cue(t, 'mech');
+  });
+  on('run', 3.75, 'clunk');
+  step('Wakes up four times a day', 'Schedule trigger · Philippine time', 1.9, 4.1);
+  cardOut(ck, 3.95);
+
+  flow('run', 'read', 4.05, .38); on('read', 4.42, 'clunk');
+  camAt(4.05, 'read', 1.3, -640, 130, .85);
+  const people = [['Maya Reyes', 'maya.reyes@example.com', 'New'], ['Daniel Cruz', 'daniel.cruz@example.com', 'Booked'], ['Sofia Tan', 'sofia.tan@example.com', 'New'], ['Liam Garcia', 'liam.garcia@example.com', 'New'], ['Ana Lim', 'ana.lim@example.com', 'Booked']];
+  const rd = card('c-rd', `<h4><img src="assets/logos/sheets.svg" alt="" />VA Funnel – Leads</h4><table class="sh"><tr><th>name</th><th>email</th><th>status</th></tr>${people.map(([n, e, st]) => `<tr class="rr"><td>${n}</td><td>${e}</td><td><span class="pill ${st === 'New' ? 'on' : ''}">${st}</span></td></tr>`).join('')}</table>`, 'left:760px; top:112px; width:1030px;');
+  cardIn(rd, 4.5);
+  gsap.utils.toArray('#c-rd .rr').forEach((x, i) => { F(x, { autoAlpha: 0, x: 50 }, { autoAlpha: 1, x: 0, duration: .18, ease: 'power3.out' }, 4.75 + i * .14); cue(4.75 + i * .14, 'blip', .55); });
+  step('Reads every lead in the sheet', 'Google Sheets', 4.5, 6.15);
+  cardOut(rd, 6);
+
+  flow('read', 'pick', 6, .38); on('pick', 6.36, 'clunk');
+  camAt(6, 'pick', 1.1, -720, 10, .85);
+  const ru = card('c-ru', `<div class="rule"><div class="c">Sofia Tan<small>New · 2+ days, no booking</small></div><div class="s"><b>Follow-up 1</b>Quick question, Sofia</div></div>
+    <div class="rule"><div class="c">Liam Garcia<small>New · 5+ days, still quiet</small></div><div class="s"><b>Follow-up 2</b>Should I close your file, Liam?</div></div>
+    <div class="rule"><div class="c">Daniel Cruz<small>Booked · 3+ hours after call</small></div><div class="s"><b>Package offer</b>Great talking with you, Daniel! Here are your next steps</div></div>`, 'left:560px; top:150px; width:1230px;');
+  cardIn(ru, 6.45);
+  gsap.utils.toArray('#c-ru .rule').forEach((x, i) => { F(x, { autoAlpha: 0, x: 40 }, { autoAlpha: 1, x: 0, duration: .24, ease: 'power3.out' }, 6.8 + i * .62); cue(6.8 + i * .62, 'tick'); });
+  step('Picks who gets which email', 'Code node · three rules', 6.45, 9.6);
+  cardOut(ru, 9.45);
+
+  flow('pick', 'send', 9.5, .38); on('send', 9.86, 'clunk');
+  camAt(9.5, 'send', 1.4, -520, -20, .85);
+  $('ui').appendChild(mk(`<div class="abs" id="c-env" style="left:900px; top:190px; width:900px; height:420px;"></div>`));
+  [['Follow-up 1', 'sofia.tan@example.com'], ['Follow-up 2', 'liam.garcia@example.com'], ['Package offer', 'daniel.cruz@example.com']].forEach(([l, e], i) => {
+    $('c-env').appendChild(mk(`<div class="card h ev" style="left:0; top:${i * 136}px; width:880px; padding:18px 28px; display:flex; align-items:center; gap:22px;"><img src="assets/logos/gmail.svg" style="width:58px; height:44px;" alt="" /><div><div style="font-size:38px;">${l}</div><div style="font-size:29px; font-weight:400; color:#BFBFBF;">${e}</div></div><span style="margin-left:auto; font-size:36px; color:#FF91AC;">Sent</span></div>`));
+  });
+  gsap.utils.toArray('#c-env .ev').forEach((x, i) => {
+    F(x, { autoAlpha: 0, x: 100 }, { autoAlpha: 1, x: 0, duration: .3, ease: 'power3.out' }, 10.05 + i * .32); cue(10.05 + i * .32, 'send');
+    tl.to(x, { autoAlpha: 0, x: 260, duration: .22, ease: 'power2.in' }, 11.7 + i * .06);
+  });
+  step('Sends the right email', 'Gmail', 10, 12.05);
+
+  flow('send', 'record', 11.95, .38); on('record', 12.32, 'clunk');
+  camAt(11.95, 'record', 1.3, -640, 130, .85);
+  const rc = card('c-rc', `<h4><img src="assets/logos/sheets.svg" alt="" />Record That It Was Sent</h4><table class="sh"><tr><th>name</th><th>column</th><th>sent</th></tr>
+    ${[['Sofia Tan', 'followup_1_sent'], ['Liam Garcia', 'followup_2_sent'], ['Daniel Cruz', 'proposal_sent']].map(([n, c]) => `<tr><td>${n}</td><td>${c}</td><td><span class="ty sb" style="display:inline-block; color:#FF91AC; font-weight:700;">2026-11-05 09:00</span></td></tr>`).join('')}</table>`, 'left:760px; top:112px; width:1030px;');
+  cardIn(rc, 12.4);
+  gsap.utils.toArray('.sb').forEach((x, i) => { typeIn(x, 12.85 + i * .3, .16); cue(12.85 + i * .3, 'stamp', .7); });
+  step('Nobody gets the same email twice', 'Each send is stamped in the sheet', 12.4, 14.45);
+  cardOut(rc, 14.3);
+
+  camXY(14.25, 546, 366, 1.2, 1.1); rig(14.25, 5, 5, 2.1);
+  step('5 nodes. Follow-ups on schedule.', 'Google Sheets · Gmail', 14.55, 16.45);
+  cue(15, 'chime', .8);
+  leave(16.35);
+}
+
+// ================= END CARD
+{
+  const n = { lead: '9 nodes · 1 trigger', book: '16 nodes · 2 triggers', follow: '5 nodes · 1 trigger' }[SHOW];
+  $('ew').textContent = WF[SHOW].name; $('en').textContent = n;
+  P('#end', { autoAlpha: 1 }, END);
+  F('#e2', { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: .42, ease: 'power3.out' }, END + .12);
+  cue(END + .12, 'final');
+}
+
+// ---------- background: n8n-style dot grid with depth and a soft pink light
+{
+  const c = $('bg'), x = c.getContext('2d'), o = { t: 0 };
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const motes = Array.from({ length: 34 }, () => ({ x: rnd() * 1920, y: rnd() * 1080, z: .25 + rnd() * .9, r: 1 + rnd() * 2.2, p: rnd() * 6.28 }));
+  const draw = () => {
+    const t = o.t;
+    let cx = 0, cy = 0;
+    if (t < END) { cx = gsap.getProperty(w.el, 'x'); cy = gsap.getProperty(w.el, 'y'); }
+    x.fillStyle = '#111112'; x.fillRect(0, 0, 1920, 1080);
+    const lx = 960 + Math.sin(t * .23) * 420, ly = 480 + Math.cos(t * .19) * 180;
+    const g = x.createRadialGradient(lx, ly, 40, lx, ly, 880);
+    g.addColorStop(0, 'rgba(255,145,172,.09)'); g.addColorStop(.55, 'rgba(255,145,172,.025)'); g.addColorStop(1, 'rgba(255,145,172,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 1920, 1080);
+    const S = 48, ox = (((cx * .22) % S) + S) % S, oy = (((cy * .22) % S) + S) % S;
+    x.fillStyle = 'rgba(255,255,255,.07)';
+    for (let i = -1; i < 42; i++) for (let j = -1; j < 24; j++) x.fillRect(i * S + ox, j * S + oy, 3, 3);
+    for (const m of motes) {
+      const px = (((m.x + cx * .35 * m.z + t * 9 * m.z) % 2000) + 2000) % 2000 - 40;
+      const py = (((m.y + cy * .35 * m.z + Math.sin(t * .5 + m.p) * 22) % 1160) + 1160) % 1160 - 40;
+      x.globalAlpha = .08 + .24 * m.z * (.6 + .4 * Math.sin(t * 1.3 + m.p));
+      x.fillStyle = m.p > 4 ? '#FF91AC' : '#FAFAFA';
+      x.beginPath(); x.arc(px, py, m.r * m.z, 0, 6.29); x.fill();
+    }
+    x.globalAlpha = 1;
+  };
+  draw();
+  tl.to(o, { t: DUR, duration: DUR, ease: 'none', onUpdate: draw }, 0);
+}
+
+tl.set({}, {}, DUR);
+window.__timelines = window.__timelines || {};
+window.__timelines['main'] = tl;
+$('cues').textContent = JSON.stringify(cues.sort((a, b) => a[0] - b[0]));
+</script>
+</body>
+</html>

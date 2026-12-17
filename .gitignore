@@ -1,0 +1,9 @@
+# private: strings the n8n video check must never find (handles, IDs, prices)
+private-strings.txt
+# loose skill zips duplicate the folders; video-editing.plugin is an old build
+*.zip
+video-editing.plugin
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store

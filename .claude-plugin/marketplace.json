@@ -1,0 +1,33 @@
+{
+  "name": "nel-video-skills",
+  "owner": {
+    "name": "Nel"
+  },
+  "description": "Nel's video-editing skills, one plugin per kind of edit.",
+  "plugins": [
+    {
+      "name": "real-estate-video",
+      "source": "./plugin/real-estate-video",
+      "description": "Real estate video editing: a 30 s listing tour with room titles (16:9 and 9:16), a slow cinematic property film cut on the beat, and a 1-minute fast cut from raw log and drone footage.",
+      "version": "2.0.0"
+    },
+    {
+      "name": "talking-head-video",
+      "source": "./plugin/talking-head-video",
+      "description": "Talking-head video editing for Reels, Shorts and TikTok: luxury-style reels with keywords behind the speaker, and fast portfolio reels with captions and a motion graphic for every sentence.",
+      "version": "2.0.0"
+    },
+    {
+      "name": "reel-style-and-rebrand",
+      "source": "./plugin/reel-style-and-rebrand",
+      "description": "Copy a reference reel: measure its editing timing frame by frame, break down why it works, and restyle a finished video with its look plus a new brand kit and end card.",
+      "version": "2.0.0"
+    },
+    {
+      "name": "animated-explainers",
+      "source": "./plugin/animated-explainers",
+      "description": "Animated explainer videos: voiceless LinkedIn showcases of real n8n workflows, and narrated explainers with a lip-synced cartoon presenter in 16:9 and 9:16.",
+      "version": "2.0.0"
+    }
+  ]
+}

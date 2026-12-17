@@ -1,0 +1,16 @@
+{
+  "name": "real-estate-video",
+  "version": "2.0.0",
+  "description": "Real estate video editing: a 30 s listing tour with room titles (16:9 and 9:16), a slow cinematic property film cut on the beat, and a 1-minute fast cut from raw log and drone footage.",
+  "author": {
+    "name": "Nel"
+  },
+  "keywords": [
+    "video",
+    "real-estate",
+    "property",
+    "listing",
+    "ffmpeg"
+  ],
+  "license": "Proprietary"
+}

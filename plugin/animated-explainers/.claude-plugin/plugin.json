@@ -1,0 +1,17 @@
+{
+  "name": "animated-explainers",
+  "version": "2.0.0",
+  "description": "Animated explainer videos: voiceless LinkedIn showcases of real n8n workflows, and narrated explainers with a lip-synced cartoon presenter in 16:9 and 9:16.",
+  "author": {
+    "name": "Nel"
+  },
+  "keywords": [
+    "video",
+    "explainer",
+    "animation",
+    "n8n",
+    "motion-design",
+    "hyperframes"
+  ],
+  "license": "Proprietary"
+}

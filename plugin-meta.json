@@ -1,0 +1,73 @@
+{
+  "version": "2.0.0",
+  "author": {
+    "name": "Nel"
+  },
+  "license": "Proprietary",
+  "marketplace": "nel-video-skills",
+  "plugins": [
+    {
+      "name": "real-estate-video",
+      "skills": [
+        "01",
+        "02",
+        "03"
+      ],
+      "description": "Real estate video editing: a 30 s listing tour with room titles (16:9 and 9:16), a slow cinematic property film cut on the beat, and a 1-minute fast cut from raw log and drone footage.",
+      "keywords": [
+        "video",
+        "real-estate",
+        "property",
+        "listing",
+        "ffmpeg"
+      ]
+    },
+    {
+      "name": "talking-head-video",
+      "skills": [
+        "04",
+        "06"
+      ],
+      "description": "Talking-head video editing for Reels, Shorts and TikTok: luxury-style reels with keywords behind the speaker, and fast portfolio reels with captions and a motion graphic for every sentence.",
+      "keywords": [
+        "video",
+        "talking-head",
+        "reels",
+        "captions",
+        "hyperframes"
+      ]
+    },
+    {
+      "name": "reel-style-and-rebrand",
+      "skills": [
+        "05",
+        "08"
+      ],
+      "description": "Copy a reference reel: measure its editing timing frame by frame, break down why it works, and restyle a finished video with its look plus a new brand kit and end card.",
+      "keywords": [
+        "video",
+        "reels",
+        "reference",
+        "style",
+        "branding",
+        "grade"
+      ]
+    },
+    {
+      "name": "animated-explainers",
+      "skills": [
+        "07",
+        "09"
+      ],
+      "description": "Animated explainer videos: voiceless LinkedIn showcases of real n8n workflows, and narrated explainers with a lip-synced cartoon presenter in 16:9 and 9:16.",
+      "keywords": [
+        "video",
+        "explainer",
+        "animation",
+        "n8n",
+        "motion-design",
+        "hyperframes"
+      ]
+    }
+  ]
+}
